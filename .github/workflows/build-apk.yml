@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -20,10 +20,15 @@ jobs:
         with:
           python-version: "3.11"
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Install system packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool \
+          sudo apt-get install -y git zip unzip autoconf libtool \
             pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev \
             build-essential ccache
 
@@ -37,14 +42,6 @@ jobs:
           F=$(python -c "import buildozer.targets.android as a; print(a.__file__)")
           sed -i 's/^\(\s*\)build_tools_versions.append(parse(version))/\1if "rc" not in version.lower():\n\1    build_tools_versions.append(parse(version))/' "$F"
           grep -q 'rc" not in' "$F"
-
-      - name: Cache Buildozer
-        uses: actions/cache@v4
-        with:
-          path: |
-            .buildozer
-            ~/.buildozer
-          key: buildozer-${{ hashFiles('buildozer.spec') }}
 
       - name: Build APK
         run: buildozer -v android debug
