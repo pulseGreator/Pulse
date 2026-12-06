@@ -21,7 +21,11 @@ jobs:
           python-version: "3.11"
 
       - name: Install system packages
+        run: |      - name: Patch Buildozer to ignore preview build-tools
         run: |
+          F=$(python -c "import buildozer.targets.android as a; print(a.__file__)")
+          sed -i 's/^\(\s*\)build_tools_versions.append(parse(version))/\1if "rc" not in version.lower():\n\1    build_tools_versions.append(parse(version))/' "$F"
+          grep -q 'rc" not in' "$F"
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool \
             pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev \
