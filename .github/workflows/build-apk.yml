@@ -28,7 +28,7 @@ jobs:
       - name: Install system packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip autoconf libtool \
+          sudo apt-get install -y git zip unzip autoconf automake libtool \
             pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev \
             build-essential ccache
 
@@ -44,7 +44,20 @@ jobs:
           grep -q 'rc" not in' "$F"
 
       - name: Build APK
-        run: buildozer -v android debug
+        shell: bash
+        run: buildozer -v android debug 2>&1 | tee build.log
+
+      - name: Show errors (only if the build failed)
+        if: failure()
+        run: |
+          grep -n -i -E "error|failed|fatal|not found|no such" build.log | grep -v -E "GITHUB_|PATH =|ENVIRONMENT" | tail -50 || true
+
+      - name: Save full log (only if the build failed)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
 
       - name: Upload APK as artifact
         uses: actions/upload-artifact@v4
