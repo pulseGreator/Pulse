@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.buildozer/
+bin/
+*.apk
+pulse_config.json
+pulse_history.json
